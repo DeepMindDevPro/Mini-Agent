@@ -369,6 +369,7 @@ Requirements:
             self.logger.log_request(messages=self.messages, tools=tool_list)
 
             try:
+                # llm 调用时, 携带tool
                 response = await self.llm.generate(messages=self.messages, tools=tool_list)
             except Exception as e:
                 # Check if it's a retry exhausted error
@@ -460,6 +461,7 @@ Requirements:
                 else:
                     try:
                         tool = self.tools[function_name]
+                        # invoke tool
                         result = await tool.execute(**arguments)
                     except Exception as e:
                         # Catch all exceptions during tool execution, convert to failed ToolResult

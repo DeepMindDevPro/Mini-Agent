@@ -258,6 +258,7 @@ class OpenAIClient(LLMClientBase):
             usage=usage,
         )
 
+    # llm的执行入口
     async def generate(
         self,
         messages: list[Message],
