@@ -339,6 +339,7 @@ Requirements:
 
         step = 0
         run_start_time = perf_counter()
+        print(f"run_start_time:{run_start_time}")
 
         while step < self.max_steps:
             # Check for cancellation at start of each step
@@ -351,6 +352,7 @@ Requirements:
             step_start_time = perf_counter()
             # Check and summarize message history to prevent context overflow
             await self._summarize_messages()
+            print(f"step:{step}, msg:{self.messages}")
 
             # Step header with proper width calculation
             BOX_WIDTH = 58
@@ -364,6 +366,7 @@ Requirements:
 
             # Get tool list for LLM call
             tool_list = list(self.tools.values())
+            print(f"step:{step}, tool_list:{tool_list}")
 
             # Log LLM request and call LLM with Tool objects directly
             self.logger.log_request(messages=self.messages, tools=tool_list)
@@ -385,7 +388,10 @@ Requirements:
             # Accumulate API reported token usage
             if response.usage:
                 self.api_total_tokens = response.usage.total_tokens
+                print(f"step:{step}, api_total_tokens:{self.api_total_tokens}")
 
+            # print thing context
+            print(f"step:{step}, thinking:{response.thinking}")
             # Log LLM response
             self.logger.log_response(
                 content=response.content,
