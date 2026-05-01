@@ -1,41 +1,31 @@
 {
-  "exported_at": "2026-05-01T20:45:35.126893",
+  "exported_at": "2026-05-02T06:28:45.824255",
   "auto_save": true,
-  "total_tools": 3,
-  "total_calls": 48,
-  "total_time_seconds": 0.8738710829929914,
-  "average_time_per_call_seconds": 0.018205647562353988,
-  "total_successful": 47,
-  "total_failed": 1,
-  "overall_success_rate": 97.91666666666666,
+  "total_tools": 2,
+  "total_calls": 6,
+  "total_time_seconds": 0.10149874998023733,
+  "average_time_per_call_seconds": 0.016916458330039557,
+  "total_successful": 6,
+  "total_failed": 0,
+  "overall_success_rate": 100.0,
   "tools": {
     "bash": {
-      "call_count": 26,
-      "total_time_seconds": 0.751166542962892,
-      "avg_time_seconds": 0.028891020883188154,
-      "min_time_seconds": 0.00772987499658484,
-      "max_time_seconds": 0.0883003750059288,
-      "successful_calls": 26,
+      "call_count": 2,
+      "total_time_seconds": 0.08550783299142495,
+      "avg_time_seconds": 0.042753916495712474,
+      "min_time_seconds": 0.03451954199408647,
+      "max_time_seconds": 0.05098829099733848,
+      "successful_calls": 2,
       "failed_calls": 0,
       "success_rate_percent": 100.0
     },
     "read_file": {
-      "call_count": 21,
-      "total_time_seconds": 0.12149279002915137,
-      "avg_time_seconds": 0.005785370953769113,
-      "min_time_seconds": 0.000356167001882568,
-      "max_time_seconds": 0.03859716599981766,
-      "successful_calls": 20,
-      "failed_calls": 1,
-      "success_rate_percent": 95.23809523809523
-    },
-    "write_file": {
-      "call_count": 1,
-      "total_time_seconds": 0.0012117500009480864,
-      "avg_time_seconds": 0.0012117500009480864,
-      "min_time_seconds": 0.0012117500009480864,
-      "max_time_seconds": 0.0012117500009480864,
-      "successful_calls": 1,
+      "call_count": 4,
+      "total_time_seconds": 0.015990916988812387,
+      "avg_time_seconds": 0.003997729247203097,
+      "min_time_seconds": 0.00039687499520368874,
+      "max_time_seconds": 0.006838749992311932,
+      "successful_calls": 4,
       "failed_calls": 0,
       "success_rate_percent": 100.0
     }
@@ -43,493 +33,63 @@
   "records": [
     {
       "tool_name": "bash",
-      "timestamp": "2026-05-01T20:33:04.725127",
-      "execution_time": 0.08344883300014772,
+      "timestamp": "2026-05-02T06:28:42.183860",
+      "execution_time": 0.05098829099733848,
       "success": true,
       "args": {
-        "command": "find /Users/gechunfa1/Documents/ai-code/Mini-Agent -type f -name \"*.py\" | head -30"
-      },
-      "error_message": ""
-    },
-    {
-      "tool_name": "bash",
-      "timestamp": "2026-05-01T20:33:06.003973",
-      "execution_time": 0.023247290999279357,
-      "success": true,
-      "args": {
-        "command": "tree /Users/gechunfa1/Documents/ai-code/Mini-Agent -L 3 --dirsfirst 2>/dev/null || find /Users/gechunfa1/Documents/ai-code/Mini-Agent -type d | head -20"
-      },
-      "error_message": ""
-    },
-    {
-      "tool_name": "read_file",
-      "timestamp": "2026-05-01T20:33:08.007775",
-      "execution_time": 0.006595250000827946,
-      "success": true,
-      "args": {
-        "path": "/Users/gechunfa1/Documents/ai-code/Mini-Agent/design.md"
-      },
-      "error_message": ""
-    },
-    {
-      "tool_name": "read_file",
-      "timestamp": "2026-05-01T20:33:08.016993",
-      "execution_time": 0.004663708008592948,
-      "success": true,
-      "args": {
-        "path": "/Users/gechunfa1/Documents/ai-code/Mini-Agent/README.md"
-      },
-      "error_message": ""
-    },
-    {
-      "tool_name": "read_file",
-      "timestamp": "2026-05-01T20:33:08.023127",
-      "execution_time": 0.009162917005596682,
-      "success": true,
-      "args": {
-        "path": "/Users/gechunfa1/Documents/ai-code/Mini-Agent/mini_agent/agent.py"
-      },
-      "error_message": ""
-    },
-    {
-      "tool_name": "bash",
-      "timestamp": "2026-05-01T20:33:17.335979",
-      "execution_time": 0.05542308399162721,
-      "success": true,
-      "args": {
-        "command": "find /Users/gechunfa1/Documents/ai-code/Mini-Agent -type f -name \"*.py\" | head -20"
-      },
-      "error_message": ""
-    },
-    {
-      "tool_name": "bash",
-      "timestamp": "2026-05-01T20:33:17.391968",
-      "execution_time": 0.01522837499214802,
-      "success": true,
-      "args": {
-        "command": "ls -la /Users/gechunfa1/Documents/ai-code/Mini-Agent/"
-      },
-      "error_message": ""
-    },
-    {
-      "tool_name": "read_file",
-      "timestamp": "2026-05-01T20:33:17.407749",
-      "execution_time": 0.0020686670031864196,
-      "success": true,
-      "args": {
-        "path": "/Users/gechunfa1/Documents/ai-code/Mini-Agent/README.md"
-      },
-      "error_message": ""
-    },
-    {
-      "tool_name": "read_file",
-      "timestamp": "2026-05-01T20:33:19.039259",
-      "execution_time": 0.005833208007970825,
-      "success": true,
-      "args": {
-        "path": "/Users/gechunfa1/Documents/ai-code/Mini-Agent/design.md"
-      },
-      "error_message": ""
-    },
-    {
-      "tool_name": "read_file",
-      "timestamp": "2026-05-01T20:33:19.048276",
-      "execution_time": 0.011664040997857228,
-      "success": true,
-      "args": {
-        "path": "/Users/gechunfa1/Documents/ai-code/Mini-Agent/mini_agent/agent.py"
-      },
-      "error_message": ""
-    },
-    {
-      "tool_name": "read_file",
-      "timestamp": "2026-05-01T20:33:19.061511",
-      "execution_time": 0.00249408399395179,
-      "success": true,
-      "args": {
-        "path": "/Users/gechunfa1/Documents/ai-code/Mini-Agent/mini_agent/config.py"
-      },
-      "error_message": ""
-    },
-    {
-      "tool_name": "bash",
-      "timestamp": "2026-05-01T20:33:19.064950",
-      "execution_time": 0.024674667001818307,
-      "success": true,
-      "args": {
-        "command": "find /Users/gechunfa1/Documents/ai-code/Mini-Agent/mini_agent -type f -name \"*.py\" | wc -l"
-      },
-      "error_message": ""
-    },
-    {
-      "tool_name": "bash",
-      "timestamp": "2026-05-01T20:34:21.212561",
-      "execution_time": 0.019401458994252607,
-      "success": true,
-      "args": {
-        "command": "ls -la /Users/gechunfa1/Documents/ai-code/langgraph"
-      },
-      "error_message": ""
-    },
-    {
-      "tool_name": "bash",
-      "timestamp": "2026-05-01T20:34:21.922205",
-      "execution_time": 0.021314666999387555,
-      "success": true,
-      "args": {
-        "command": "ls -la /Users/gechunfa1/Documents/ai-code/langgraph/libs"
-      },
-      "error_message": ""
-    },
-    {
-      "tool_name": "bash",
-      "timestamp": "2026-05-01T20:34:22.771917",
-      "execution_time": 0.022831707989098504,
-      "success": true,
-      "args": {
-        "command": "ls -la /Users/gechunfa1/Documents/ai-code/langgraph/libs/langgraph"
-      },
-      "error_message": ""
-    },
-    {
-      "tool_name": "bash",
-      "timestamp": "2026-05-01T20:34:23.669472",
-      "execution_time": 0.022043666991521604,
-      "success": true,
-      "args": {
-        "command": "ls -la /Users/gechunfa1/Documents/ai-code/langgraph/libs/langgraph/langgraph"
-      },
-      "error_message": ""
-    },
-    {
-      "tool_name": "bash",
-      "timestamp": "2026-05-01T20:34:24.413879",
-      "execution_time": 0.019769833001191728,
-      "success": true,
-      "args": {
-        "command": "ls -la /Users/gechunfa1/Documents/ai-code/langgraph/libs/langgraph/langgraph/graph"
-      },
-      "error_message": ""
-    },
-    {
-      "tool_name": "bash",
-      "timestamp": "2026-05-01T20:34:25.181138",
-      "execution_time": 0.025241083989385515,
-      "success": true,
-      "args": {
-        "command": "ls -la /Users/gechunfa1/Documents/ai-code/langgraph/libs/langgraph/langgraph/pregel"
-      },
-      "error_message": ""
-    },
-    {
-      "tool_name": "bash",
-      "timestamp": "2026-05-01T20:34:25.930778",
-      "execution_time": 0.021319167004548945,
-      "success": true,
-      "args": {
-        "command": "ls -la /Users/gechunfa1/Documents/ai-code/langgraph/libs/langgraph/langgraph/channels"
-      },
-      "error_message": ""
-    },
-    {
-      "tool_name": "read_file",
-      "timestamp": "2026-05-01T20:34:26.570084",
-      "execution_time": 0.004463875011424534,
-      "success": true,
-      "args": {
-        "path": "/Users/gechunfa1/Documents/ai-code/langgraph/README.md"
-      },
-      "error_message": ""
-    },
-    {
-      "tool_name": "read_file",
-      "timestamp": "2026-05-01T20:34:27.472695",
-      "execution_time": 0.00490195800375659,
-      "success": true,
-      "args": {
-        "path": "/Users/gechunfa1/Documents/ai-code/langgraph/libs/langgraph/langgraph/pregel/main.py",
-        "limit": 200
-      },
-      "error_message": ""
-    },
-    {
-      "tool_name": "read_file",
-      "timestamp": "2026-05-01T20:34:28.410683",
-      "execution_time": 0.00208283300162293,
-      "success": true,
-      "args": {
-        "path": "/Users/gechunfa1/Documents/ai-code/langgraph/libs/langgraph/langgraph/pregel/_algo.py",
-        "limit": 150
-      },
-      "error_message": ""
-    },
-    {
-      "tool_name": "read_file",
-      "timestamp": "2026-05-01T20:34:29.245261",
-      "execution_time": 0.00402008299715817,
-      "success": true,
-      "args": {
-        "path": "/Users/gechunfa1/Documents/ai-code/langgraph/libs/langgraph/langgraph/graph/state.py",
-        "limit": 150
-      },
-      "error_message": ""
-    },
-    {
-      "tool_name": "read_file",
-      "timestamp": "2026-05-01T20:34:29.902485",
-      "execution_time": 0.000356167001882568,
-      "success": false,
-      "args": {
-        "path": "/Users/gechunfa1/Documents/ai-code/langgraph/docs/overview.md"
-      },
-      "error_message": "File not found: /Users/gechunfa1/Documents/ai-code/langgraph/docs/overview.md"
-    },
-    {
-      "tool_name": "bash",
-      "timestamp": "2026-05-01T20:34:30.554681",
-      "execution_time": 0.011482083005830646,
-      "success": true,
-      "args": {
-        "command": "ls -la /Users/gechunfa1/Documents/ai-code/langgraph/docs/"
-      },
-      "error_message": ""
-    },
-    {
-      "tool_name": "bash",
-      "timestamp": "2026-05-01T20:34:31.211437",
-      "execution_time": 0.0679707499948563,
-      "success": true,
-      "args": {
-        "command": "find /Users/gechunfa1/Documents/ai-code/langgraph -name \"*.md\" -type f | head -30"
-      },
-      "error_message": ""
-    },
-    {
-      "tool_name": "read_file",
-      "timestamp": "2026-05-01T20:34:31.975873",
-      "execution_time": 0.002944082996691577,
-      "success": true,
-      "args": {
-        "path": "/Users/gechunfa1/Documents/ai-code/langgraph/libs/langgraph/langgraph/pregel/_loop.py",
-        "limit": 150
-      },
-      "error_message": ""
-    },
-    {
-      "tool_name": "read_file",
-      "timestamp": "2026-05-01T20:34:32.682362",
-      "execution_time": 0.0016222910053329542,
-      "success": true,
-      "args": {
-        "path": "/Users/gechunfa1/Documents/ai-code/langgraph/libs/langgraph/langgraph/pregel/_runner.py",
-        "limit": 150
-      },
-      "error_message": ""
-    },
-    {
-      "tool_name": "bash",
-      "timestamp": "2026-05-01T20:34:33.378572",
-      "execution_time": 0.014230750006390736,
-      "success": true,
-      "args": {
-        "command": "ls -la /Users/gechunfa1/Documents/ai-code/langgraph/libs/langgraph/langgraph/_internal/"
-      },
-      "error_message": ""
-    },
-    {
-      "tool_name": "read_file",
-      "timestamp": "2026-05-01T20:34:34.082189",
-      "execution_time": 0.0017336250020889565,
-      "success": true,
-      "args": {
-        "path": "/Users/gechunfa1/Documents/ai-code/langgraph/libs/langgraph/langgraph/types.py",
-        "limit": 150
-      },
-      "error_message": ""
-    },
-    {
-      "tool_name": "bash",
-      "timestamp": "2026-05-01T20:37:45.688599",
-      "execution_time": 0.05953679200320039,
-      "success": true,
-      "args": {
-        "command": "find /Users/gechunfa1/Documents/ai-code/langgraph -type f -name \"*.py\" | head -50"
-      },
-      "error_message": ""
-    },
-    {
-      "tool_name": "bash",
-      "timestamp": "2026-05-01T20:37:46.821026",
-      "execution_time": 0.025721250000060536,
-      "success": true,
-      "args": {
-        "command": "find /Users/gechunfa1/Documents/ai-code/langgraph/libs/langgraph -type f -name \"*.py\" | grep -E \"(graph|channel|types|state)\" | sort"
-      },
-      "error_message": ""
-    },
-    {
-      "tool_name": "read_file",
-      "timestamp": "2026-05-01T20:37:47.775992",
-      "execution_time": 0.03859716599981766,
-      "success": true,
-      "args": {
-        "path": "/Users/gechunfa1/Documents/ai-code/langgraph/libs/langgraph/langgraph/pregel/main.py"
-      },
-      "error_message": ""
-    },
-    {
-      "tool_name": "bash",
-      "timestamp": "2026-05-01T20:41:34.746578",
-      "execution_time": 0.04365504201268777,
-      "success": true,
-      "args": {
-        "command": "find /Users/gechunfa1/Documents/ai-code/langgraph -type f -name \"*.md\" | head -20"
-      },
-      "error_message": ""
-    },
-    {
-      "tool_name": "bash",
-      "timestamp": "2026-05-01T20:41:34.791369",
-      "execution_time": 0.00772987499658484,
-      "success": true,
-      "args": {
-        "command": "ls -la /Users/gechunfa1/Documents/ai-code/langgraph"
-      },
-      "error_message": ""
-    },
-    {
-      "tool_name": "bash",
-      "timestamp": "2026-05-01T20:41:40.099700",
-      "execution_time": 0.014828708008280955,
-      "success": true,
-      "args": {
-        "command": "ls -la /Users/gechunfa1/Documents/ai-code/langgraph"
-      },
-      "error_message": ""
-    },
-    {
-      "tool_name": "read_file",
-      "timestamp": "2026-05-01T20:41:40.488227",
-      "execution_time": 0.002982749996590428,
-      "success": true,
-      "args": {
-        "path": "/Users/gechunfa1/Documents/ai-code/langgraph/README.md"
-      },
-      "error_message": ""
-    },
-    {
-      "tool_name": "bash",
-      "timestamp": "2026-05-01T20:41:47.347587",
-      "execution_time": 0.017805416995543055,
-      "success": true,
-      "args": {
-        "command": "find /Users/gechunfa1/Documents/ai-code/langgraph/libs/langgraph -name \"*.py\" -type f | head -20",
+        "command": "find /Users/gechunfa1/Documents/ai-code/Mini-Agent -type f -name \"*.py\" | head -30",
         "timeout": 30
       },
       "error_message": ""
     },
     {
       "tool_name": "bash",
-      "timestamp": "2026-05-01T20:41:47.889830",
-      "execution_time": 0.01643024999066256,
+      "timestamp": "2026-05-02T06:28:43.279358",
+      "execution_time": 0.03451954199408647,
       "success": true,
       "args": {
-        "command": "ls -la /Users/gechunfa1/Documents/ai-code/langgraph/libs/langgraph/langgraph/",
+        "command": "tree -L 3 /Users/gechunfa1/Documents/ai-code/Mini-Agent --noreport",
         "timeout": 20
       },
       "error_message": ""
     },
     {
-      "tool_name": "bash",
-      "timestamp": "2026-05-01T20:42:34.507158",
-      "execution_time": 0.0883003750059288,
+      "tool_name": "read_file",
+      "timestamp": "2026-05-02T06:28:45.802812",
+      "execution_time": 0.006838749992311932,
       "success": true,
       "args": {
-        "command": "ls -la /Users/gechunfa1/Documents/ai-code/langgraph/libs/langgraph/langgraph/"
-      },
-      "error_message": ""
-    },
-    {
-      "tool_name": "bash",
-      "timestamp": "2026-05-01T20:42:34.597901",
-      "execution_time": 0.012349416996585205,
-      "success": true,
-      "args": {
-        "command": "ls -la /Users/gechunfa1/Documents/ai-code/langgraph/libs/langgraph/langgraph/pregel/"
-      },
-      "error_message": ""
-    },
-    {
-      "tool_name": "bash",
-      "timestamp": "2026-05-01T20:42:34.611753",
-      "execution_time": 0.009344833000795916,
-      "success": true,
-      "args": {
-        "command": "ls -la /Users/gechunfa1/Documents/ai-code/langgraph/libs/langgraph/langgraph/graph/"
-      },
-      "error_message": ""
-    },
-    {
-      "tool_name": "bash",
-      "timestamp": "2026-05-01T20:42:34.622286",
-      "execution_time": 0.0078371659910772,
-      "success": true,
-      "args": {
-        "command": "ls -la /Users/gechunfa1/Documents/ai-code/langgraph/libs/langgraph/langgraph/channels/"
+        "path": "/Users/gechunfa1/Documents/ai-code/Mini-Agent/design.md"
       },
       "error_message": ""
     },
     {
       "tool_name": "read_file",
-      "timestamp": "2026-05-01T20:42:37.883801",
-      "execution_time": 0.00689379200048279,
+      "timestamp": "2026-05-02T06:28:45.813843",
+      "execution_time": 0.006782875003409572,
       "success": true,
       "args": {
-        "path": "/Users/gechunfa1/Documents/ai-code/langgraph/libs/langgraph/langgraph/pregel/main.py",
-        "limit": 200
+        "path": "/Users/gechunfa1/Documents/ai-code/Mini-Agent/mini_agent/agent.py"
       },
       "error_message": ""
     },
     {
       "tool_name": "read_file",
-      "timestamp": "2026-05-01T20:42:37.893859",
-      "execution_time": 0.00356399999873247,
+      "timestamp": "2026-05-02T06:28:45.821344",
+      "execution_time": 0.001972416997887194,
       "success": true,
       "args": {
-        "path": "/Users/gechunfa1/Documents/ai-code/langgraph/libs/langgraph/langgraph/pregel/_algo.py",
-        "limit": 200
+        "path": "/Users/gechunfa1/Documents/ai-code/Mini-Agent/mini_agent/multi_agent.py"
       },
       "error_message": ""
     },
     {
       "tool_name": "read_file",
-      "timestamp": "2026-05-01T20:42:37.900488",
-      "execution_time": 0.003100582995102741,
+      "timestamp": "2026-05-02T06:28:45.823856",
+      "execution_time": 0.00039687499520368874,
       "success": true,
       "args": {
-        "path": "/Users/gechunfa1/Documents/ai-code/langgraph/libs/langgraph/langgraph/graph/state.py",
-        "limit": 200
-      },
-      "error_message": ""
-    },
-    {
-      "tool_name": "read_file",
-      "timestamp": "2026-05-01T20:42:37.905438",
-      "execution_time": 0.0017477090004831553,
-      "success": true,
-      "args": {
-        "path": "/Users/gechunfa1/Documents/ai-code/langgraph/libs/langgraph/langgraph/channels/base.py"
-      },
-      "error_message": ""
-    },
-    {
-      "tool_name": "write_file",
-      "timestamp": "2026-05-01T20:45:35.125647",
-      "execution_time": 0.0012117500009480864,
-      "success": true,
-      "args": {
-        "content": "# LangGraph 详细架构设计图\n\n## 1. 整体架构概览\n\nLangGraph 是一个基于 **Pregel 模型**的分布式状态图执行框架，专为构建长期运行、有状态、可恢复的 AI 智能体（Agent）而设计。\n\n### 核心设计理念\n- **状态外置（State Outside-In）**：节点本身是无状态的，所有状态通过共享通道（Channels）管理。\n- **持久化执行（Durable Execution）**：每次超步（Superstep）后自动保存检查点，支持故障恢复和人工介入。\n- **编译优先（Compile-First）**：图定义（Builder）与执行（Runner）分离，先编译为可执行图，再运行。\n- **人机协作（Human-in-the-Loop）**：原生支持执行中断、状态检查、人工确认后继续执行。\n\n---\n\n## 2. 分层架构图（文字版）\n\n```\n+-----------------------------------------------------------------------+\n|                         用户应用层 (Application Layer)                 |\n|  - 定义 Agent 工作流 (StateGraph)                                       |\n|  - 调用 .run(), .stream(), .invoke()                                  |\n|  - 处理中断与恢复 (interrupt(), resume())                             |\n+-----------------------------------------------------------------------+\n                                   │\n                                   ▼\n+-----------------------------------------------------------------------+\n|                    图定义与编译层 (Definition & Compilation Layer)     |\n|  +-------------------+       +-------------------------------------+  |\n|  |   StateGraph      |  →    |  CompiledStateGraph                  |  |\n|  |   - 节点定义       |       |  - 验证图结构                          |  |\n|  |   - 边定义        |       |  - 映射状态到 Channels                  |  |\n|  |   - 状态模式定义   |       |  - 解析分支逻辑 (Branches)             |  |\n|  |   - 编译触发       |       |  - 构建执行计划                         |  |\n|  +-------------------+       +-------------------------------------+  |\n+-----------------------------------------------------------------------+\n                                   │\n                                   ▼\n+-----------------------------------------------------------------------+\n|                      核心执行引擎 (Pregel Execution Engine)           |\n|  +----------------+    +----------------+    +----------------+        |\n|  | Pregel Class   | →  | PregelLoop     | →  | PregelRunner    |        |\n|  | - 主协调器      |    | - 同步/异步循环  |    | - 任务调度与执行   |        |\n|  +----------------+    +----------------+    +----------------+        |\n|         │                  │                   │                      |\n|         ▼                  ▼                   ▼                      |\n|  +----------------+    +----------------+    +----------------+        |\n|  | _algo.py       |    | _loop.py       |    | _runner.py      |        |\n|  | - 任务准备       |    | - 超步循环控制   |    | - 任务执行与重试   |        |\n|  | - 中断判断       |    | - 状态读取/写入 |    | - 并行执行逻辑   |        |\n|  +----------------+    +----------------+    +----------------+        |\n+-----------------------------------------------------------------------+\n                                   │\n                                   ▼\n+-----------------------------------------------------------------------+\n|                      状态管理子系统 (State Management Layer)          |\n|  +-------------------+    +-------------------+    +----------------+  |\n|  |   Channels        |    |   State Schema    |    |  Checkpoint    |  |\n|  |  - LastValue      |    |  - Pydantic Model |    |  System        |  |\n|  |  - Topic (消息流)  |    |  - 字段定义       |    |  - Save/Load   |  |\n|  |  - Operator       |    |  - 类型检查       |    |  - 支持多种存储  |  |\n|  |    Aggregate      |    +-------------------+    +----------------+  |\n|  +-------------------+                                  │              |\n+-----------------------------------------------------------------------+\n                                   │\n                                   ▼\n+-----------------------------------------------------------------------+\n|                     基础设施与集成层 (Infrastructure Layer)            |\n|  +----------------+    +----------------+    +----------------+        |\n|  | Checkpointers  |    | LangSmith      |    |  External APIs |        |\n|  | - Memory       |    | - 日志与追踪    |    |  (Tools)       |        |\n|  | - SQLite       |    | - 可视化执行路径 |    |                |        |\n|  | - Postgres     |    +----------------+    +----------------+        |\n|  | - Redis        |                                                 |\n|  +----------------+                                                 |\n+-----------------------------------------------------------------------+\n```\n\n---\n\n## 3. 核心组件详解\n\n### 3.1 图定义层（Definition Layer）\n**类：`StateGraph`**\n- **职责**：声明式定义智能体工作流。\n- **关键方法**：\n  - `add_node(name, state_func)`：添加节点，节点函数接收 `State` 字典并返回更新内容。\n  - `add_edge(start, end)`：添加有向边，表示数据流向。\n  - `add_conditional_edges(start, branch_func)`：添加条件边，根据状态值决定下一节点。\n  - `compile()`：将图编译为可执行的 `CompiledStateGraph`。\n- **状态模式**：用户定义 Pydantic 模型作为状态结构，所有节点读写都基于此模式。\n\n### 3.2 编译层（Compilation Layer）\n**类：`CompiledStateGraph`**\n- **职责**：将声明式图转换为可执行的执行计划。\n- **关键步骤**：\n  1.  **验证**：检查节点、边、状态定义是否合法。\n  2.  **通道映射**：将状态的每个字段映射到对应的 Channel 类型（如 `LastValue`）。\n  3.  **分支解析**：将条件分支函数编译为可执行的逻辑树。\n  4.  **构建执行计划**：生成任务调度图，确定哪些节点可以在哪个超步并行执行。\n\n### 3.3 执行引擎层（Execution Engine）\n**核心类：`Pregel`**\n- **模式**：基于 Google Pregel 模型的异步实现。\n- **执行流程（Superstep 循环）**：\n  1.  **Prepare（准备）**：根据当前状态和分支逻辑，确定下一轮要执行的节点集合。\n  2.  **Read（读取）**：节点从 Channels 读取所需状态数据。\n  3.  **Execute（执行）**：并行执行节点函数（支持异步）。\n  4.  **Write（写入）**：节点将更新写回 Channels，Channels 根据类型进行聚合（如累加、替换）。\n  5.  **Checkpoint（检查点）**：执行结束后，将当前状态快照保存到持久化存储。\n  6.  **Loop**：判断是否有新任务，若存在则继续下一 Superstep，否则结束。\n\n**辅助模块**：\n- `_algo.py`：核心算法逻辑，包括 `prepare_next_tasks`, `local_read`, `should_interrupt`。\n- `_loop.py`：实现同步和异步的超步循环逻辑。\n- `_runner.py`：负责任务的并行调度、重试、超时控制。\n\n### 3.4 状态管理层（State Management）\n**核心：Channels（通道）**\n- **概念**：所有节点间通信的唯一方式，实现状态与逻辑解耦。\n- **主要类型**：\n  - `LastValueChannel`：只保留最后一个值，适用于大多数状态字段。\n  - `TopicChannel`：消息流通道，保留所有历史消息，适用于对话历史、事件日志。\n  - `BinaryOperatorAggregateChannel`：二元操作符聚合，如数值累加、集合合并。\n  - `CachedValueChannel`：缓存通道，避免重复计算。\n- **特性**：\n  - **类型安全**：基于 Pydantic 模型，支持运行时验证。\n  - **原子性**：写入操作是原子的，避免并发冲突。\n  - **可检查点**：所有通道状态均可被序列化保存。\n\n### 3.5 持久化与中断层（Persistence & Interruption）\n**Checkpoint System（检查点系统）**\n- **职责**：持久化状态快照，支持故障恢复和人工介入。\n- **接口**：`BaseCheckpointSaver`（抽象基类）。\n- **实现**：\n  - `MemorySaver`：内存中保存（仅测试用）。\n  - `SQLiteSaver`：本地文件存储。\n  - `PostgresSaver` / `RedisSaver`：分布式存储，支持多进程/多机协作。\n- **检查点内容**：当前状态快照、已执行节点列表、未完成任务队列。\n\n**Human-in-the-Loop（人机协作）**\n- **中断触发**：节点中调用 `interrupt()` 函数。\n- **中断行为**：\n  1.  立即停止当前超步。\n  2.  保存当前状态到 Checkpoint。\n  3.  返回中断信号，调用方暂停。\n- **恢复流程**：\n  1.  外部系统（或人工）修改 Checkpoint 中的状态。\n  2.  调用 `resume()`，传入更新后的状态。\n  3.  从最后检查点恢复执行，继续处理待执行任务。\n\n### 3.6 基础设施层（Infrastructure）\n- **LangSmith 集成**：\n  - 追踪每次运行的完整执行路径。\n  - 可视化超步、节点、状态变化。\n  - 支持性能分析和调试。\n- **工具调用（Tools）**：\n  - 节点可调用外部 API（如搜索、数据库查询）。\n  - 工具调用结果自动写回特定 Channel。\n\n---\n\n## 4. 数据流与控制流\n\n### 4.1 执行流程时序\n```\nUser\n  │\n  ▼\nStateGraph.add_node() ...\n  │\n  ▼\nStateGraph.compile() → CompiledStateGraph\n  │\n  ▼\nrun(config, input_state)\n  │\n  ▼\nPregel.prepare_next_tasks() → 确定本超步任务\n  │\n  ▼\nPregelLoop.start()\n  │\n  ├─ Read: 从 Channels 读取状态\n  │\n  ├─ Execute: 并行执行节点函数\n  │     │\n  │     ├─ 正常执行 → 写入结果\n  │     └─ 调用 interrupt() → 触发中断流程\n  │\n  ├─ Write: 将结果写入 Channels（聚合）\n  │\n  ├─ Checkpoint: 保存状态快照\n  │\n  └─ Loop: 检查是否有新任务？\n        │\n        ├─ Yes → 继续 Superstep\n        └─ No → 返回最终状态\n```\n\n### 4.2 中断与恢复流程\n```\nNode calls interrupt()\n        │\n        ▼\nPregel interrupts current superstep\n        │\n        ▼\nSave Checkpoint to DB (e.g., Postgres)\n        │\n        ▼\nReturn InterruptSignal to Caller\n        │\n        ▼\n[External System / Human Review]\n        │\n        ▼\nUpdate Checkpoint (modify state)\n        │\n        ▼\nresume(config, checkpoint_id)\n        │\n        ▼\nLoad Checkpoint from DB\n        │\n        ▼\nRestore State & Pending Tasks\n        │\n        ▼\nResume Execution from Next Task\n```\n\n---\n\n## 5. 设计原则与优势\n\n### 5.1 设计原则\n- **状态外置**：节点无状态，所有状态集中管理，便于调试和恢复。\n- **编译优先**：图定义与执行分离，提高可验证性和性能。\n- **原子性**：每次超步是原子操作，避免中间状态不一致。\n- **可组合性**：节点、边、状态、通道均可模块化组合。\n- **可观测性**：原生集成 LangSmith，支持完整追踪。\n\n### 5.2 核心优势\n- **长期运行**：支持无限循环的对话、工具调用、多步骤任务。\n- **容错性**：故障后从检查点恢复，无需重新执行整个流程。\n- **人机协作**：支持人工介入关键决策点。\n- **并行执行**：同一超步内的节点可并行执行，提升效率。\n- **类型安全**：基于 Pydantic 的状态定义，提供强类型支持。\n\n---\n\n## 6. 典型应用场景\n\n1. **多轮对话系统**：使用 `TopicChannel` 存储对话历史，节点根据历史决定回复。\n2. **工具调用循环**：节点调用工具 → 写入工具结果 Channel → 下一节点处理结果 → 循环直到任务完成。\n3. **审批工作流**：在关键节点调用 `interrupt()`，等待人工审批后恢复执行。\n4. **复杂规划 Agent**：多节点协同完成规划、执行、验证步骤，支持回溯和重试。\n\n---\n\n## 7. 总结\n\nLangGraph 的架构设计以 **Pregel 模型** 为核心，通过 **状态通道** 实现节点解耦，通过 **编译机制** 实现图定义与执行的分离，通过 **检查点系统** 实现持久化和中断恢复。这种设计使其成为构建生产级 AI 智能体的理想选择，特别适合需要长期运行、状态复杂、人机协作的场景。\n",
-        "path": "/Users/gechunfa1/Documents/ai-code/Mini-Agent/examples/workspace/LangGraph_Architecture_Design.md"
+        "path": "/Users/gechunfa1/Documents/ai-code/Mini-Agent/mini_agent/tools/base.py"
       },
       "error_message": ""
     }

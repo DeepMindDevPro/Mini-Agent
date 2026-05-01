@@ -2,6 +2,13 @@
 
 from .agent import Agent
 from .llm import LLMClient
+from .multi_agent import (
+    Blackboard,
+    OrchestratorAgent,
+    PlanTasksTool,
+    SubTask,
+    WorkerAgent,
+)
 from .schema import FunctionCall, LLMProvider, LLMResponse, Message, ToolCall
 from .statistics_wrapper import (
     ToolStatsTracker,
@@ -22,6 +29,12 @@ __all__ = [
     "LLMResponse",
     "ToolCall",
     "FunctionCall",
+    # Multi-agent collaboration
+    "OrchestratorAgent",
+    "WorkerAgent",
+    "SubTask",
+    "Blackboard",
+    "PlanTasksTool",
     # Statistics tracking components
     "ToolStatsTracker",
     "StatisticsWrapper",
