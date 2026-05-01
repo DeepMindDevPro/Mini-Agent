@@ -1,3 +1,6 @@
 [submodule "mini_agent/skills"]
 	path = mini_agent/skills
 	url = https://github.com/anthropics/skills.git
+[submodule "mini_agent/skills/superpowers"]
+	path = mini_agent/skills/superpowers
+	url = https://github.com/obra/superpowers.git

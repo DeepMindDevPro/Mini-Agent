@@ -5,6 +5,7 @@ from .base import LLMClientBase
 from .llm_wrapper import LLMClient
 from .openai_client import OpenAIClient
 from .ollama_client import OllamaClient
+from .local_qwen_client import LocalQwenClient
 
-__all__ = ["LLMClientBase", "AnthropicClient", "OpenAIClient", "LLMClient",  "OllamaClient"]
+__all__ = ["LLMClientBase", "AnthropicClient", "OpenAIClient", "LLMClient",  "OllamaClient", "LocalQwenClient"]
 

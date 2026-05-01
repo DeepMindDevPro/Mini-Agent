@@ -39,6 +39,7 @@ class GetSkillTool(Tool):
 
     async def execute(self, skill_name: str) -> ToolResult:
         """Get detailed information about specified skill"""
+        print(f"🚀 Loading skill: {skill_name}")
         skill = self.skill_loader.get_skill(skill_name)
 
         if not skill:
@@ -49,6 +50,7 @@ class GetSkillTool(Tool):
                 error=f"Skill '{skill_name}' does not exist. Available skills: {available}",
             )
 
+        print(f"✅ Skill enabled: {skill_name}")
         # Return complete skill content
         result = skill.to_prompt()
         return ToolResult(success=True, content=result)

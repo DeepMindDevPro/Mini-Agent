@@ -1,0 +1,24 @@
+{
+  "exported_at": "2026-05-01T10:55:11.678379",
+  "auto_save": false,
+  "total_tools": 1,
+  "total_calls": 1,
+  "total_time_seconds": 0.10136808399693109,
+  "average_time_per_call_seconds": 0.10136808399693109,
+  "total_successful": 1,
+  "total_failed": 0,
+  "overall_success_rate": 100.0,
+  "tools": {},
+  "records": [
+    {
+      "tool_name": "test_tool",
+      "timestamp": "2026-05-01T10:55:11.576783",
+      "execution_time": 0.10136808399693109,
+      "success": true,
+      "args": {
+        "message": "Test message"
+      },
+      "error_message": ""
+    }
+  ]
+}

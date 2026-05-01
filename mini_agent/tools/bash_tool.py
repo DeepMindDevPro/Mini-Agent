@@ -322,7 +322,6 @@ Examples:
         Returns:
             BashExecutionResult with command output and status
         """
-
         try:
             # Validate timeout
             if timeout > 600:

@@ -165,6 +165,8 @@ class OllamaClient(LLMClientBase):
         if hasattr(message, "reasoning") and message.reasoning:
             thinking_content = message.reasoning.strip()
 
+        print(f"ollama _parse_response text_content:{text_content}, thinking_content:{thinking_content}")
+
         tool_calls = []
         if message.tool_calls:
             for tool_call in message.tool_calls:

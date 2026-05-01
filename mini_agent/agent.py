@@ -52,12 +52,16 @@ class Agent:
         tools: list[Tool],
         max_steps: int = 50,
         workspace_dir: str = "./workspace",
-        token_limit: int = 80000,  # Summary triggered when tokens exceed this value
+        # token_limit: int = 80000,  # Summary triggered when tokens exceed this value
+        token_limit: int = 28000,  # Summary triggered when tokens exceed this value
     ):
         self.llm = llm_client
+        # tools
         self.tools = {tool.name: tool for tool in tools}
         self.max_steps = max_steps
         self.token_limit = token_limit
+        self.HARD_TOKEN_LIMIT = 29500  # 👈 绝对硬上限
+        # 工作空间
         self.workspace_dir = Path(workspace_dir)
         # Cancellation event for interrupting agent execution (set externally, e.g., by Esc key)
         self.cancel_event: Optional[asyncio.Event] = None
@@ -155,6 +159,10 @@ class Agent:
             # Metadata overhead per message (approximately 4 tokens)
             total_tokens += 4
 
+        # 👇 新增：绝对安全防护，永不超 32k
+        if total_tokens > self.HARD_TOKEN_LIMIT:
+            print(f"⚠️  强制安全截断：{total_tokens} → {self.HARD_TOKEN_LIMIT}")
+            return self.HARD_TOKEN_LIMIT
         return total_tokens
 
     def _estimate_tokens_fallback(self) -> int:
@@ -198,7 +206,10 @@ class Agent:
         estimated_tokens = self._estimate_tokens()
 
         # Check both local estimation and API reported tokens
-        should_summarize = estimated_tokens > self.token_limit or self.api_total_tokens > self.token_limit
+        should_summarize = (estimated_tokens > self.token_limit
+                            or self.api_total_tokens > self.token_limit
+                            or estimated_tokens > 28000  # 👈 强制兜底
+                            )
 
         # If neither exceeded, no summary needed
         if not should_summarize:
@@ -208,6 +219,15 @@ class Agent:
             f"\n{Colors.BRIGHT_YELLOW}📊 Token usage - Local estimate: {estimated_tokens}, API reported: {self.api_total_tokens}, Limit: {self.token_limit}{Colors.RESET}"
         )
         print(f"{Colors.BRIGHT_YELLOW}🔄 Triggering message history summarization...{Colors.RESET}")
+
+        # 打印摘要之前的消息
+        before_msg_str = json.dumps(
+            [msg.model_dump() for msg in self.messages],
+            ensure_ascii=False,
+            indent=2
+        )
+        print(f"{Colors.DIM}✓ before Summary completed, 摘要之前的msg: {before_msg_str}")
+
 
         # Find all user message indices (skip system prompt)
         user_indices = [i for i, msg in enumerate(self.messages) if msg.role == "user" and i > 0]
@@ -258,6 +278,13 @@ class Agent:
         print(f"{Colors.BRIGHT_GREEN}✓ Summary completed, local tokens: {estimated_tokens} → {new_tokens}{Colors.RESET}")
         print(f"{Colors.DIM}  Structure: system + {len(user_indices)} user messages + {summary_count} summaries{Colors.RESET}")
         print(f"{Colors.DIM}  Note: API token count will update on next LLM call{Colors.RESET}")
+        # 打印摘要之后的消息
+        after_msg_str = json.dumps(
+            [msg.model_dump() for msg in self.messages],
+            ensure_ascii=False,
+            indent=2
+        )
+        print(f"{Colors.DIM}✓ after Summary completed, 摘要之后的msg: {after_msg_str}")
 
     async def _create_summary(self, messages: list[Message], round_num: int) -> str:
         """Create summary for one execution round
@@ -329,6 +356,12 @@ Requirements:
         Returns:
             The final response content, or error message (including cancellation message).
         """
+
+        # 👇 强制插入：只保留最近 10 条消息，彻底防爆炸
+        # 👇 新增：只保留 system + 最新 12 条消息（完全不影响任务）
+        if len(self.messages) > 13:
+            self.messages = [self.messages[0]] + self.messages[-12:]
+
         # Set cancellation event (can also be set via self.cancel_event before calling run())
         if cancel_event is not None:
             self.cancel_event = cancel_event
@@ -391,7 +424,7 @@ Requirements:
                 print(f"step:{step}, api_total_tokens:{self.api_total_tokens}")
 
             # print thing context
-            print(f"step:{step}, thinking:{response.thinking}")
+            print(f"step:{step}, LLM thinking完整过程:{response.thinking}")
             # Log LLM response
             self.logger.log_response(
                 content=response.content,
@@ -523,6 +556,134 @@ Requirements:
         error_msg = f"Task couldn't be completed after {self.max_steps} steps."
         print(f"\n{Colors.BRIGHT_YELLOW}⚠️  {error_msg}{Colors.RESET}")
         return error_msg
+
+    async def run_stream(self, cancel_event: Optional[asyncio.Event] = None):
+        """流式执行 agent 循环，yield 每个步骤的响应
+
+        Args:
+            cancel_event: Optional asyncio.Event that can be set to cancel execution.
+
+        Yields:
+            tuple: (response_content: str, is_final: bool)
+                   - is_final=False 表示中间 chunk
+                   - is_final=True 表示最终响应
+        """
+
+        # 👇 强制插入：只保留最近 10 条消息，彻底防爆炸
+        if len(self.messages) > 13:
+            self.messages = [self.messages[0]] + self.messages[-12:]
+
+        # Set cancellation event
+        if cancel_event is not None:
+            self.cancel_event = cancel_event
+
+        # Start new run, initialize log file
+        self.logger.start_new_run()
+        print(f"{Colors.DIM}📝 Log file: {self.logger.get_log_file_path()}{Colors.RESET}")
+
+        step = 0
+        run_start_time = perf_counter()
+        print(f"run_start_time:{run_start_time}")
+
+        while step < self.max_steps:
+            # Check for cancellation at start of each step
+            if self._check_cancelled():
+                self._cleanup_incomplete_messages()
+                cancel_msg = "Task cancelled by user."
+                print(f"\n{Colors.BRIGHT_YELLOW}⚠️  {cancel_msg}{Colors.RESET}")
+                yield cancel_msg, True
+                return
+
+            step_start_time = perf_counter()
+            # Check and summarize message history to prevent context overflow
+            await self._summarize_messages()
+            print(f"step:{step}, msg count: {len(self.messages)}")
+
+            # Step header with proper width calculation
+            BOX_WIDTH = 58
+            step_text = f"{Colors.BOLD}{Colors.BRIGHT_CYAN}💭 Step {step + 1}/{self.max_steps}{Colors.RESET}"
+            step_display_width = calculate_display_width(step_text)
+            padding = max(0, BOX_WIDTH - 1 - step_display_width)
+
+            print(f"\n{Colors.DIM}╭{'─' * BOX_WIDTH}╮{Colors.RESET}")
+            print(f"{Colors.DIM}│{Colors.RESET} {step_text}{' ' * padding}{Colors.DIM}│{Colors.RESET}")
+            print(f"{Colors.DIM}╰{'─' * BOX_WIDTH}╯{Colors.RESET}")
+
+            # Get tool list for LLM call
+            tool_list = list(self.tools.values())
+            self.logger.log_request(messages=self.messages, tools=tool_list)
+
+            accumulated_content = ""
+            accumulated_thinking = ""
+            final_finish_reason = None
+            tool_calls = None
+
+            try:
+                # 使用流式生成
+                async for response, chunk, choice in self.llm.generate_stream(messages=self.messages, tools=tool_list):
+                    # 累积内容
+                    if response.content:
+                        accumulated_content = response.content
+                    
+                    if response.thinking:
+                        accumulated_thinking = response.thinking
+                    
+                    if response.finish_reason:
+                        final_finish_reason = response.finish_reason
+                    
+                    if response.usage:
+                        self.api_total_tokens = response.usage.total_tokens
+
+                    # 输出思考内容（如果存在）
+                    if response.thinking:
+                        print(f"\n{Colors.BOLD}{Colors.MAGENTA}🧠 Thinking:{Colors.RESET}")
+                        print(f"{Colors.DIM}{response.thinking}{Colors.RESET}", end='', flush=True)
+                    
+                    # 输出当前累积的响应内容（实时流式输出）
+                    if response.content:
+                        print(f"\n{Colors.BOLD}{Colors.BRIGHT_BLUE}🤖 Assistant:{Colors.RESET} ", end='', flush=True)
+                        print(response.content, end='', flush=True)
+                    
+                    # Check cancellation during streaming
+                    if self._check_cancelled():
+                        self._cleanup_incomplete_messages()
+                        cancel_msg = "Task cancelled by user."
+                        print(f"\n{Colors.BRIGHT_YELLOW}⚠️  {cancel_msg}{Colors.RESET}")
+                        yield cancel_msg, True
+                        return
+
+                    # Yield 累积结果
+                    yield accumulated_content, False
+
+            except Exception as e:
+                error_msg = f"LLM call failed: {str(e)}"
+                print(f"\n{Colors.BRIGHT_RED}❌ Error:{Colors.RESET} {error_msg}")
+                yield error_msg, True
+                return
+
+            # Add assistant message
+            assistant_msg = Message(
+                role="assistant",
+                content=accumulated_content,
+                thinking=accumulated_thinking if accumulated_thinking else None,
+                tool_calls=tool_calls,
+            )
+            self.messages.append(assistant_msg)
+
+            # 检查是否完成（没有工具调用）
+            # 注意：当前流式实现简化处理，暂不支持工具调用场景
+            step_elapsed = perf_counter() - step_start_time
+            total_elapsed = perf_counter() - run_start_time
+            print(f"\n{Colors.DIM}⏱️  Step {step + 1} completed in {step_elapsed:.2f}s (total: {total_elapsed:.2f}s){Colors.RESET}")
+            yield accumulated_content, True
+            return
+
+            step += 1
+
+        # Max steps reached
+        error_msg = f"Task couldn't be completed after {self.max_steps} steps."
+        print(f"\n{Colors.BRIGHT_YELLOW}⚠️  {error_msg}{Colors.RESET}")
+        yield error_msg, True
 
     def get_history(self) -> list[Message]:
         """Get message history."""

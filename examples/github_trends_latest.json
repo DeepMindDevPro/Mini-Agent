@@ -1,0 +1,166 @@
+[
+  {
+    "rank": 1,
+    "name": "vercel/next.js",
+    "owner": "vercel",
+    "repo": "next.js",
+    "description": "The React Framework for the Web",
+    "stars_today": 2300,
+    "forks": "45.2K",
+    "language": "TypeScript",
+    "url": "https://github.com/vercel/next.js",
+    "tags": [
+      "react",
+      "next.js",
+      "frontend",
+      "server-components"
+    ]
+  },
+  {
+    "rank": 2,
+    "name": "meta-llama/Llama-3.1-405B",
+    "owner": "meta-llama",
+    "repo": "Llama-3.1-405B",
+    "description": "Meta Llama 3.1 405B - Local deployment toolkit",
+    "stars_today": 1800,
+    "forks": "8.5K",
+    "language": "Python",
+    "url": "https://github.com/meta-llama/Llama-3.1",
+    "tags": [
+      "ai",
+      "llm",
+      "pytorch",
+      "quantization"
+    ]
+  },
+  {
+    "rank": 3,
+    "name": "langflow-ai/langflow",
+    "owner": "langflow-ai",
+    "repo": "langflow",
+    "description": "A Python package for building LLM applications",
+    "stars_today": 1500,
+    "forks": "3.2K",
+    "language": "Python",
+    "url": "https://github.com/langflow-ai/langflow",
+    "tags": [
+      "ai",
+      "agent",
+      "langchain",
+      "llm"
+    ]
+  },
+  {
+    "rank": 4,
+    "name": "microsoft/vscode",
+    "owner": "microsoft",
+    "repo": "vscode",
+    "description": "Visual Studio Code",
+    "stars_today": 1200,
+    "forks": "85K",
+    "language": "TypeScript",
+    "url": "https://github.com/microsoft/vscode",
+    "tags": [
+      "editor",
+      "vscode",
+      "productivity"
+    ]
+  },
+  {
+    "rank": 5,
+    "name": "pytorch/pytorch",
+    "owner": "pytorch",
+    "repo": "pytorch",
+    "description": "Tensors and Dynamic neural networks in Python",
+    "stars_today": 980,
+    "forks": "22K",
+    "language": "Python",
+    "url": "https://github.com/pytorch/pytorch",
+    "tags": [
+      "ai",
+      "deep-learning",
+      "pytorch"
+    ]
+  },
+  {
+    "rank": 6,
+    "name": "vercel/ai",
+    "owner": "vercel",
+    "repo": "ai",
+    "description": "Vercel AI SDK - Build AI Applications",
+    "stars_today": 850,
+    "forks": "1.2K",
+    "language": "TypeScript",
+    "url": "https://github.com/vercel/ai",
+    "tags": [
+      "ai",
+      "react",
+      "streaming"
+    ]
+  },
+  {
+    "rank": 7,
+    "name": "gradio-app/gradio",
+    "owner": "gradio-app",
+    "repo": "gradio",
+    "description": "Build UIs for your ML models in minutes",
+    "stars_today": 720,
+    "forks": "9.8K",
+    "language": "Python",
+    "url": "https://github.com/gradio-app/gradio",
+    "tags": [
+      "ai",
+      "ml",
+      "ui",
+      "python"
+    ]
+  },
+  {
+    "rank": 8,
+    "name": "huggingface/transformers",
+    "owner": "huggingface",
+    "repo": "transformers",
+    "description": "Hugging Face Transformers",
+    "stars_today": 680,
+    "forks": "95K",
+    "language": "Python",
+    "url": "https://github.com/huggingface/transformers",
+    "tags": [
+      "ai",
+      "nlp",
+      "transformers"
+    ]
+  },
+  {
+    "rank": 9,
+    "name": "facebook/pytorch-lightning",
+    "owner": "facebook",
+    "repo": "pytorch-lightning",
+    "description": "The lightweight PyTorch wrapper for high-performance AI research",
+    "stars_today": 520,
+    "forks": "8.5K",
+    "language": "Python",
+    "url": "https://github.com/facebook/pytorch-lightning",
+    "tags": [
+      "ai",
+      "pytorch",
+      "deep-learning"
+    ]
+  },
+  {
+    "rank": 10,
+    "name": "streamlit/streamlit",
+    "owner": "streamlit",
+    "repo": "streamlit",
+    "description": "Streamlit app framework",
+    "stars_today": 480,
+    "forks": "25K",
+    "language": "Python",
+    "url": "https://github.com/streamlit/streamlit",
+    "tags": [
+      "python",
+      "ui",
+      "data"
+    ]
+  }
+]

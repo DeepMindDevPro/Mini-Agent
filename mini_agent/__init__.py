@@ -3,6 +3,14 @@
 from .agent import Agent
 from .llm import LLMClient
 from .schema import FunctionCall, LLMProvider, LLMResponse, Message, ToolCall
+from .statistics_wrapper import (
+    ToolStatsTracker,
+    StatisticsWrapper,
+    wrap_tools_with_statistics,
+    create_tracked_agent,
+    ToolExecutionRecord,
+    ToolStat,
+)
 
 __version__ = "0.1.0"
 
@@ -14,4 +22,11 @@ __all__ = [
     "LLMResponse",
     "ToolCall",
     "FunctionCall",
+    # Statistics tracking components
+    "ToolStatsTracker",
+    "StatisticsWrapper",
+    "wrap_tools_with_statistics",
+    "create_tracked_agent",
+    "ToolExecutionRecord",
+    "ToolStat",
 ]
