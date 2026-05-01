@@ -11,6 +11,7 @@ import tiktoken
 from .llm import LLMClient
 from .logger import AgentLogger
 from .schema import Message
+from .session_store import SessionState, SessionStore
 from .tools.base import Tool, ToolResult
 from .utils import calculate_display_width
 
@@ -54,6 +55,8 @@ class Agent:
         workspace_dir: str = "./workspace",
         # token_limit: int = 80000,  # Summary triggered when tokens exceed this value
         token_limit: int = 28000,  # Summary triggered when tokens exceed this value
+        session_id: Optional[str] = None,
+        session_store: Optional[SessionStore] = None,
     ):
         self.llm = llm_client
         # tools
@@ -86,6 +89,106 @@ class Agent:
         self.api_total_tokens: int = 0
         # Flag to skip token check right after summary (avoid consecutive triggers)
         self._skip_next_token_check: bool = False
+
+        # Session persistence (optional, zero-impact when not configured)
+        self.session_id: Optional[str] = session_id
+        self.session_store: Optional[SessionStore] = session_store
+
+    async def load_session(self) -> bool:
+        """Resume a previously-persisted conversation if available.
+
+        Should be called right after construction and BEFORE the first
+        ``run()`` / ``add_user_message()``. On success, ``self.messages``
+        and token-accounting state are replaced with the stored snapshot.
+
+        Returns:
+            True if a session was successfully restored, False otherwise
+            (e.g. no session_id / no store / file missing / corrupted).
+        """
+        if not (self.session_id and self.session_store):
+            return False
+        state = await self.session_store.load(self.session_id)
+        if state is None:
+            return False
+
+        # Soft consistency check — warn but don't block.
+        model_attr = getattr(self.llm, "model", "")
+        provider_attr = getattr(self.llm, "provider", "")
+        provider_str = getattr(provider_attr, "value", str(provider_attr))
+        if state.model and model_attr and state.model != model_attr:
+            print(
+                f"{Colors.BRIGHT_YELLOW}⚠️  Session model changed: "
+                f"{state.model} → {model_attr}{Colors.RESET}"
+            )
+        if state.provider and provider_str and state.provider != provider_str:
+            print(
+                f"{Colors.BRIGHT_YELLOW}⚠️  Session provider changed: "
+                f"{state.provider} → {provider_str}{Colors.RESET}"
+            )
+
+        self.messages = list(state.messages)
+        self.system_prompt = state.system_prompt
+        self.api_total_tokens = state.api_total_tokens
+        self._skip_next_token_check = state.skip_next_token_check
+
+        # Ensure history ends on a consistent boundary (no dangling
+        # assistant tool_calls without their tool results).
+        self._cleanup_dangling_tool_calls()
+        print(
+            f"{Colors.DIM}🔁 Resumed session '{self.session_id}' "
+            f"with {len(self.messages)} messages{Colors.RESET}"
+        )
+        return True
+
+    async def _snapshot(self) -> None:
+        """Persist current state (best-effort; never raises to caller)."""
+        if not (self.session_id and self.session_store):
+            return
+        # Don't persist half-finished steps.
+        if not self._is_boundary_consistent():
+            return
+        try:
+            model_attr = getattr(self.llm, "model", "") or ""
+            provider_attr = getattr(self.llm, "provider", "")
+            provider_str = getattr(provider_attr, "value", str(provider_attr)) or ""
+            state = SessionState(
+                session_id=self.session_id,
+                messages=self.messages,
+                system_prompt=self.system_prompt,
+                api_total_tokens=self.api_total_tokens,
+                skip_next_token_check=self._skip_next_token_check,
+                model=model_attr,
+                provider=provider_str,
+                workspace_dir=str(self.workspace_dir),
+            )
+            await self.session_store.save(state)
+        except Exception as e:
+            # Persistence must never break the main loop.
+            print(f"{Colors.DIM}⚠️  Session snapshot failed: {e}{Colors.RESET}")
+
+    def _is_boundary_consistent(self) -> bool:
+        """Check that every assistant.tool_calls has matching tool results.
+
+        Without this, a crash mid-step could leave a dangling tool_call
+        that the next LLM request would reject with 400.
+        """
+        pending_ids: set[str] = set()
+        for msg in self.messages:
+            if msg.role == "assistant" and msg.tool_calls:
+                for tc in msg.tool_calls:
+                    pending_ids.add(tc.id)
+            elif msg.role == "tool" and msg.tool_call_id:
+                pending_ids.discard(msg.tool_call_id)
+        return not pending_ids
+
+    def _cleanup_dangling_tool_calls(self) -> None:
+        """Drop trailing messages until history is boundary-consistent."""
+        while self.messages and not self._is_boundary_consistent():
+            dropped = self.messages.pop()
+            print(
+                f"{Colors.DIM}   Dropped dangling {dropped.role} message "
+                f"from resumed session{Colors.RESET}"
+            )
 
     def add_user_message(self, content: str):
         """Add a user message to history."""
@@ -374,12 +477,16 @@ Requirements:
         run_start_time = perf_counter()
         print(f"run_start_time:{run_start_time}")
 
+        # Persist the pre-run state (captures newly added user message)
+        await self._snapshot()
+
         while step < self.max_steps:
             # Check for cancellation at start of each step
             if self._check_cancelled():
                 self._cleanup_incomplete_messages()
                 cancel_msg = "Task cancelled by user."
                 print(f"\n{Colors.BRIGHT_YELLOW}⚠️  {cancel_msg}{Colors.RESET}")
+                await self._snapshot()
                 return cancel_msg
 
             step_start_time = perf_counter()
@@ -457,6 +564,7 @@ Requirements:
                 step_elapsed = perf_counter() - step_start_time
                 total_elapsed = perf_counter() - run_start_time
                 print(f"\n{Colors.DIM}⏱️  Step {step + 1} completed in {step_elapsed:.2f}s (total: {total_elapsed:.2f}s){Colors.RESET}")
+                await self._snapshot()
                 return response.content
 
             # Check for cancellation before executing tools
@@ -464,6 +572,7 @@ Requirements:
                 self._cleanup_incomplete_messages()
                 cancel_msg = "Task cancelled by user."
                 print(f"\n{Colors.BRIGHT_YELLOW}⚠️  {cancel_msg}{Colors.RESET}")
+                await self._snapshot()
                 return cancel_msg
 
             # Execute tool calls
@@ -544,17 +653,22 @@ Requirements:
                     self._cleanup_incomplete_messages()
                     cancel_msg = "Task cancelled by user."
                     print(f"\n{Colors.BRIGHT_YELLOW}⚠️  {cancel_msg}{Colors.RESET}")
+                    await self._snapshot()
                     return cancel_msg
 
             step_elapsed = perf_counter() - step_start_time
             total_elapsed = perf_counter() - run_start_time
             print(f"\n{Colors.DIM}⏱️  Step {step + 1} completed in {step_elapsed:.2f}s (total: {total_elapsed:.2f}s){Colors.RESET}")
 
+            # Persist end-of-step snapshot (assistant + all tool results complete)
+            await self._snapshot()
+
             step += 1
 
         # Max steps reached
         error_msg = f"Task couldn't be completed after {self.max_steps} steps."
         print(f"\n{Colors.BRIGHT_YELLOW}⚠️  {error_msg}{Colors.RESET}")
+        await self._snapshot()
         return error_msg
 
     async def run_stream(self, cancel_event: Optional[asyncio.Event] = None):
@@ -583,6 +697,9 @@ Requirements:
         step = 0
         run_start_time = perf_counter()
         print(f"run_start_time:{run_start_time}")
+
+        # Persist the pre-run state (captures newly added user message)
+        await self._snapshot()
 
         while step < self.max_steps:
             # Check for cancellation at start of each step
@@ -795,6 +912,7 @@ Requirements:
                     self.messages.append(tool_msg)
                 
                 # 🔥 修复：有工具调用时，继续循环（不 return）
+                await self._snapshot()  # end-of-step snapshot
                 step += 1
                 continue  # 继续下一轮循环，让 LLM 处理工具结果
             
@@ -802,12 +920,14 @@ Requirements:
             step_elapsed = perf_counter() - step_start_time
             total_elapsed = perf_counter() - run_start_time
             print(f"\n{Colors.DIM}⏱️  Step {step + 1} completed in {step_elapsed:.2f}s (total: {total_elapsed:.2f}s){Colors.RESET}")
+            await self._snapshot()
             yield accumulated_content, True
             return  # 没有工具调用，直接返回
 
         # Max steps reached
         error_msg = f"Task couldn't be completed after {self.max_steps} steps."
         print(f"\n{Colors.BRIGHT_YELLOW}⚠️  {error_msg}{Colors.RESET}")
+        await self._snapshot()
         yield error_msg, True
 
     def get_history(self) -> list[Message]:

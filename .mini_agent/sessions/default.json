@@ -1,0 +1,21 @@
+{
+  "session_id": "default",
+  "messages": [
+    {
+      "role": "system",
+      "content": "你是一个具有长期记忆能力的 AI 助手。\n• 你可以读写用户工作目录下的文件。\n• 你会记住用户在同一 session 中告诉你的偏好与事实，即使进程重启也不会遗忘。\n• 回答简洁、直接、不啰嗦。\n\n## Current Workspace\nYou are currently working in: `/Users/gechunfa1/Documents/ai-code/Mini-Agent/workspace`\nAll relative paths will be resolved relative to this directory.",
+      "thinking": null,
+      "tool_calls": null,
+      "tool_call_id": null,
+      "name": null
+    }
+  ],
+  "system_prompt": "你是一个具有长期记忆能力的 AI 助手。\n• 你可以读写用户工作目录下的文件。\n• 你会记住用户在同一 session 中告诉你的偏好与事实，即使进程重启也不会遗忘。\n• 回答简洁、直接、不啰嗦。\n\n## Current Workspace\nYou are currently working in: `/Users/gechunfa1/Documents/ai-code/Mini-Agent/workspace`\nAll relative paths will be resolved relative to this directory.",
+  "api_total_tokens": 0,
+  "skip_next_token_check": false,
+  "model": "pre-qwen35-35B-A3B",
+  "provider": "",
+  "workspace_dir": "workspace",
+  "schema_version": 1,
+  "updated_at": 1777676652.97697
+}
