@@ -12,8 +12,9 @@ Features:
 
 import asyncio
 import functools
+import inspect
 import logging
-from typing import Any, Callable, Type, TypeVar
+from typing import Any, AsyncGenerator, Callable, Type, TypeVar
 
 logger = logging.getLogger(__name__)
 
@@ -95,44 +96,116 @@ def async_retry(
         config = RetryConfig()
 
     def decorator(func: Callable[..., Any]) -> Callable[..., Any]:
-        @functools.wraps(func)
-        async def wrapper(*args: Any, **kwargs: Any) -> Any:
-            last_exception: Exception | None = None
+        # Check if the function is an async generator at decoration time
+        # Note: async generators are NOT coroutine functions, they are async generator functions
+        is_async_gen = inspect.isasyncgenfunction(func)
+        
+        if is_async_gen:
+            # For async generators, the wrapper must be an async generator function
+            # that yields from async_retry_generator
+            @functools.wraps(func)
+            async def wrapper(*args: Any, **kwargs: Any) -> AsyncGenerator:
+                async for item in async_retry_generator(func, config, on_retry, args, kwargs):
+                    yield item
+        else:
+            # For regular async functions
+            @functools.wraps(func)
+            async def wrapper(*args: Any, **kwargs: Any) -> Any:
+                last_exception: Exception | None = None
 
-            for attempt in range(config.max_retries + 1):
-                try:
-                    # Try to execute function
-                    return await func(*args, **kwargs)
+                for attempt in range(config.max_retries + 1):
+                    try:
+                        # Try to execute function
+                        return await func(*args, **kwargs)
 
-                except config.retryable_exceptions as e:
-                    last_exception = e
+                    except config.retryable_exceptions as e:
+                        last_exception = e
 
-                    # If this is the last attempt, don't retry
-                    if attempt >= config.max_retries:
-                        logger.error(f"Function {func.__name__} retry failed, reached maximum retry count {config.max_retries}")
-                        raise RetryExhaustedError(e, attempt + 1)
+                        # If this is the last attempt, don't retry
+                        if attempt >= config.max_retries:
+                            logger.error(f"Function {func.__name__} retry failed, reached maximum retry count {config.max_retries}")
+                            raise RetryExhaustedError(e, attempt + 1)
 
-                    # Calculate delay time
-                    delay = config.calculate_delay(attempt)
+                        # Calculate delay time
+                        delay = config.calculate_delay(attempt)
 
-                    # Log
-                    logger.warning(
-                        f"Function {func.__name__} call {attempt + 1} failed: {str(e)}, "
-                        f"retrying attempt {attempt + 2} after {delay:.2f} seconds"
-                    )
+                        # Log
+                        logger.warning(
+                            f"Function {func.__name__} call {attempt + 1} failed: {str(e)}, "
+                            f"retrying attempt {attempt + 2} after {delay:.2f} seconds"
+                        )
 
-                    # Call callback function
-                    if on_retry:
-                        on_retry(e, attempt + 1)
+                        # Call callback function
+                        if on_retry:
+                            on_retry(e, attempt + 1)
 
-                    # Wait before retry
-                    await asyncio.sleep(delay)
+                        # Wait before retry
+                        await asyncio.sleep(delay)
 
-            # Should not reach here in theory
-            if last_exception:
-                raise last_exception
-            raise Exception("Unknown error")
+                # Should not reach here in theory
+                if last_exception:
+                    raise last_exception
+                raise Exception("Unknown error")
 
         return wrapper
 
     return decorator
+
+
+async def async_retry_generator(
+    func: Callable,
+    config: RetryConfig,
+    on_retry: Callable[[Exception, int], None] | None,
+    args: tuple,
+    kwargs: dict,
+) -> AsyncGenerator:
+    """Helper function to retry async generators
+    
+    For each attempt, creates a new generator. If an exception occurs during iteration,
+    retries the entire generator.
+    
+    Yields:
+        Values from the function
+    """
+    last_exception: Exception | None = None
+    
+    for attempt in range(config.max_retries + 1):
+        try:
+            # Create the generator (don't await yet)
+            gen = func(*args, **kwargs)
+            
+            # Iterate through the generator
+            async for item in gen:
+                yield item
+            
+            # Success - break out of retry loop
+            return
+            
+        except config.retryable_exceptions as e:
+            last_exception = e
+            
+            # If this is the last attempt, re-raise the exception
+            if attempt >= config.max_retries:
+                logger.error(f"Generator {func.__name__} retry failed, reached maximum retry count {config.max_retries}")
+                raise RetryExhaustedError(e, attempt + 1)
+            
+            # Calculate delay time
+            delay = config.calculate_delay(attempt)
+            
+            # Log
+            logger.warning(
+                f"Generator {func.__name__} call {attempt + 1} failed: {str(e)}, "
+                f"retrying attempt {attempt + 2} after {delay:.2f} seconds"
+            )
+            
+            # Call callback function
+            if on_retry:
+                on_retry(e, attempt + 1)
+            
+            # Wait before retry
+            await asyncio.sleep(delay)
+    
+    # Should not reach here in theory
+    if last_exception:
+        raise last_exception
+    raise Exception("Unknown error")

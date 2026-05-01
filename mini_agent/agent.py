@@ -568,7 +568,6 @@ Requirements:
                    - is_final=False 表示中间 chunk
                    - is_final=True 表示最终响应
         """
-
         # 👇 强制插入：只保留最近 10 条消息，彻底防爆炸
         if len(self.messages) > 13:
             self.messages = [self.messages[0]] + self.messages[-12:]
@@ -613,13 +612,16 @@ Requirements:
             tool_list = list(self.tools.values())
             self.logger.log_request(messages=self.messages, tools=tool_list)
 
-            accumulated_content = ""
-            accumulated_thinking = ""
-            final_finish_reason = None
-            tool_calls = None
-
             try:
                 # 使用流式生成
+                accumulated_content = ""
+                accumulated_thinking = ""
+                final_finish_reason = None
+                tool_calls = None
+                last_printed_len = 0  # 记录上次打印的字符总数（思考 + 响应）
+                thinking_title_printed = False
+                assistant_header_printed = False
+                
                 async for response, chunk, choice in self.llm.generate_stream(messages=self.messages, tools=tool_list):
                     # 累积内容
                     if response.content:
@@ -631,18 +633,62 @@ Requirements:
                     if response.finish_reason:
                         final_finish_reason = response.finish_reason
                     
+                    # 累积工具调用（只在最后 yield）
+                    if response.tool_calls:
+                        tool_calls = response.tool_calls
+                    
                     if response.usage:
                         self.api_total_tokens = response.usage.total_tokens
 
-                    # 输出思考内容（如果存在）
-                    if response.thinking:
-                        print(f"\n{Colors.BOLD}{Colors.MAGENTA}🧠 Thinking:{Colors.RESET}")
-                        print(f"{Colors.DIM}{response.thinking}{Colors.RESET}", end='', flush=True)
+                    # 🔥 流式打印：将思考内容和响应内容合并打印
+                    # 总长度 = 思考内容长度 + 响应内容长度
+                    total_len = len(accumulated_thinking or "") + len(accumulated_content)
                     
-                    # 输出当前累积的响应内容（实时流式输出）
-                    if response.content:
-                        print(f"\n{Colors.BOLD}{Colors.BRIGHT_BLUE}🤖 Assistant:{Colors.RESET} ", end='', flush=True)
-                        print(response.content, end='', flush=True)
+                    if total_len > last_printed_len:
+                        # 第一次打印时显示标题
+                        if last_printed_len == 0:
+                            if accumulated_thinking:
+                                print(f"\n{Colors.BOLD}{Colors.MAGENTA}🧠 Thinking:{Colors.RESET}")
+                                thinking_title_printed = True
+                            print(f"{Colors.BOLD}{Colors.BRIGHT_BLUE}🤖 Assistant:{Colors.RESET} ", end='', flush=True)
+                            assistant_header_printed = True
+                        
+                        # 计算需要打印的新增内容
+                        # 结构：[thinking][content]
+                        thinking_len = len(accumulated_thinking) if accumulated_thinking else 0
+                        content_len = len(accumulated_content)
+                        
+                        # 确定打印范围
+                        # last_printed_len 是已经打印的字符数，从 0 开始
+                        # 需要打印从 last_printed_len 到 total_len 的内容
+                        
+                        to_print = ""
+                        new_chars = total_len - last_printed_len  # 需要打印的新字符数
+                        
+                        if thinking_len > last_printed_len:
+                            # 部分或全部思考内容需要打印
+                            if last_printed_len < thinking_len:
+                                # 计算思考内容中需要打印的部分
+                                start_idx = last_printed_len if last_printed_len < thinking_len else thinking_len
+                                end_idx = min(thinking_len, last_printed_len + new_chars)
+                                if start_idx < end_idx:
+                                    to_print += accumulated_thinking[start_idx:end_idx]
+                                new_chars -= (end_idx - start_idx)
+                        
+                        if new_chars > 0 and content_len > 0:
+                            # 需要打印响应内容
+                            # 已经打印的思考内容长度
+                            printed_thinking = min(thinking_len, last_printed_len)
+                            # 响应内容中需要打印的部分
+                            start_idx = max(0, last_printed_len - thinking_len)
+                            end_idx = min(content_len, start_idx + new_chars)
+                            if start_idx < end_idx:
+                                to_print += accumulated_content[start_idx:end_idx]
+                        
+                        # 打印增量内容
+                        if to_print:
+                            print(to_print, end='', flush=True)
+                            last_printed_len = total_len
                     
                     # Check cancellation during streaming
                     if self._check_cancelled():
@@ -670,15 +716,94 @@ Requirements:
             )
             self.messages.append(assistant_msg)
 
+            # 🔥 修复：添加日志和打印（参考 normal run 模式）
+            self.logger.log_response(
+                content=accumulated_content,
+                thinking=accumulated_thinking,
+                tool_calls=tool_calls,
+                finish_reason=final_finish_reason,
+            )
+            
+            if accumulated_thinking:
+                print(f"\n{Colors.BOLD}{Colors.MAGENTA}🧠 Thinking:{Colors.RESET}")
+                print(f"{Colors.DIM}{accumulated_thinking}{Colors.RESET}")
+            
+            if accumulated_content:
+                print(f"\n{Colors.BOLD}{Colors.BRIGHT_BLUE}🤖 Assistant:{Colors.RESET}")
+                print(f"{accumulated_content}")
+
+            # 🔥 修复：检查是否有工具调用，如果有则执行工具
+            if tool_calls:
+                # 打印工具调用信息
+                print(f"\n{Colors.BRIGHT_YELLOW}🔧 Tool Call:{Colors.RESET} {Colors.BOLD}{Colors.CYAN}{tool_calls[0].function.name if tool_calls else 'Unknown'}{Colors.RESET}")
+                
+                # 🔥 修复：执行工具调用（参考 normal run 模式）
+                for tool_call in tool_calls:
+                    tool_call_id = tool_call.id
+                    function_name = tool_call.function.name
+                    arguments = tool_call.function.arguments
+
+                    # Arguments (formatted display)
+                    print(f"{Colors.DIM}   Arguments:{Colors.RESET}")
+                    truncated_args = {}
+                    for key, value in arguments.items():
+                        value_str = str(value)
+                        if len(value_str) > 200:
+                            truncated_args[key] = value_str[:200] + "..."
+                        else:
+                            truncated_args[key] = value
+                    args_json = json.dumps(truncated_args, indent=2, ensure_ascii=False)
+                    for line in args_json.split("\n"):
+                        print(f"   {Colors.DIM}{line}{Colors.RESET}")
+
+                    # Execute tool
+                    if function_name not in self.tools:
+                        result_content = f"Unknown tool: {function_name}"
+                        result_success = False
+                        result_error = f"Unknown tool: {function_name}"
+                    else:
+                        try:
+                            tool = self.tools[function_name]
+                            result = await tool.execute(**arguments)
+                            result_content = result.content if result.success else ""
+                            result_success = result.success
+                            result_error = result.error if not result.success else None
+                        except Exception as e:
+                            import traceback
+                            error_detail = f"{type(e).__name__}: {str(e)}"
+                            error_trace = traceback.format_exc()
+                            result_content = ""
+                            result_success = False
+                            result_error = f"Tool execution failed: {error_detail}\n\nTraceback:\n{error_trace}"
+                    
+                    # Print result
+                    if result_success:
+                        result_text = result_content
+                        if len(result_text) > 300:
+                            result_text = result_text[:300] + f"{Colors.DIM}...{Colors.RESET}"
+                        print(f"{Colors.BRIGHT_GREEN}✓ Result:{Colors.RESET} {result_text}")
+                    else:
+                        print(f"{Colors.BRIGHT_RED}✗ Error:{Colors.RESET} {Colors.RED}{result_error}{Colors.RESET}")
+
+                    # Add tool result message
+                    tool_msg = Message(
+                        role="tool",
+                        content=result_content if result_success else f"Error: {result_error}",
+                        tool_call_id=tool_call_id,
+                        name=function_name,
+                    )
+                    self.messages.append(tool_msg)
+                
+                # 🔥 修复：有工具调用时，继续循环（不 return）
+                step += 1
+                continue  # 继续下一轮循环，让 LLM 处理工具结果
+            
             # 检查是否完成（没有工具调用）
-            # 注意：当前流式实现简化处理，暂不支持工具调用场景
             step_elapsed = perf_counter() - step_start_time
             total_elapsed = perf_counter() - run_start_time
             print(f"\n{Colors.DIM}⏱️  Step {step + 1} completed in {step_elapsed:.2f}s (total: {total_elapsed:.2f}s){Colors.RESET}")
             yield accumulated_content, True
-            return
-
-            step += 1
+            return  # 没有工具调用，直接返回
 
         # Max steps reached
         error_msg = f"Task couldn't be completed after {self.max_steps} steps."

@@ -1,5 +1,6 @@
 """Local Qwen 32B LLM client (OpenAI protocol compatible)."""
 
+import asyncio
 import json
 import logging
 from typing import Any
@@ -103,7 +104,7 @@ class LocalQwenClient(LLMClientBase):
             "stream": stream,
             # "max_tokens": self.OUTPUT_RESERVE_TOKENS,
             "extra_body": {
-                "chat_template_kwargs": {"enable_thinking": True}
+                "chat_template_kwargs": {"enable_thinking": False}
             }
         }
 
@@ -123,7 +124,21 @@ class LocalQwenClient(LLMClientBase):
         tools: list[Any] | None = None,
     ):
         """发送流式请求，返回异步生成器"""
-        async for chunk in await self._make_api_request(api_messages, tools, stream=True):
+        # 直接调用 OpenAI API 的流式接口
+        params = {
+            "model": self.model,
+            "messages": api_messages,
+            "stream": True,
+            "extra_body": {
+                "chat_template_kwargs": {"enable_thinking": False}
+            }
+        }
+        if tools:
+            params["tools"] = self._convert_tools(tools)
+        
+        # 调用 API 并 await 获取 Stream 对象，然后迭代
+        stream = await self.client.chat.completions.create(**params)
+        async for chunk in stream:
             if chunk.choices and len(chunk.choices) > 0:
                 choice = chunk.choices[0]
                 # 返回完整 chunk 对象，包含 delta、usage 等信息
@@ -236,50 +251,57 @@ class LocalQwenClient(LLMClientBase):
         Yields:
             tuple: (LLMResponse 对象，chunk 对象，choice 对象)
                    - LLMResponse.content: 累积的内容
+                   - LLMResponse.thinking: 累积的思考内容
                    - chunk: 原始响应块
                    - choice: 当前选择项
         """
         req = self._prepare_request(messages, tools)
         
+        # 变量初始化
+        accumulated_content = ""
+        accumulated_thinking = ""
+        last_chunk = None
+        last_choice = None
+        
         try:
+            # 调用流式请求（自动包含重试逻辑）
             if self.retry_config.enabled:
                 retry_decorator = async_retry(config=self.retry_config, on_retry=self.retry_callback)
-                stream_resp = await retry_decorator(self._make_stream_request)(req["api_messages"], req["tools"])
+                stream_resp = retry_decorator(self._make_stream_request)(req["api_messages"], req["tools"])
             else:
-                stream_resp = await self._make_stream_request(req["api_messages"], req["tools"])
+                stream_resp = self._make_stream_request(req["api_messages"], req["tools"])
             
-            accumulated_content = ""
-            accumulated_thinking = ""
-            final_choice = None
-            
+            # 迭代流式响应
             async for chunk, choice in stream_resp:
-                final_choice = choice
+                last_chunk = chunk
+                last_choice = choice
                 delta = choice.delta
                 
                 # 处理普通内容
                 if delta.content:
                     accumulated_content += delta.content
                 
-                # 处理思考内容
-                if delta.reasoning:
-                    accumulated_thinking += delta.reasoning
+                # 处理思考内容（兼容不同 API 响应格式）
+                reasoning = getattr(delta, 'reasoning', None)
+                if reasoning:
+                    accumulated_thinking += reasoning
                 
                 # Yield 中间结果
                 yield LLMResponse(
                     content=accumulated_content,
                     thinking=accumulated_thinking if accumulated_thinking else None,
                     tool_calls=None,
-                    finish_reason=choice.finish_reason,
+                    finish_reason=choice.finish_reason or "continue",
                     usage=None,
                 ), chunk, choice
             
             # 处理最终使用统计
             usage = None
-            if hasattr(chunk, "usage") and chunk.usage:
+            if last_chunk and hasattr(last_chunk, "usage") and last_chunk.usage:
                 usage = TokenUsage(
-                    prompt_tokens=chunk.usage.prompt_tokens or 0,
-                    completion_tokens=chunk.usage.completion_tokens or 0,
-                    total_tokens=chunk.usage.total_tokens or 0,
+                    prompt_tokens=last_chunk.usage.prompt_tokens or 0,
+                    completion_tokens=last_chunk.usage.completion_tokens or 0,
+                    total_tokens=last_chunk.usage.total_tokens or 0,
                 )
             
             # Yield 最终响应
@@ -287,13 +309,15 @@ class LocalQwenClient(LLMClientBase):
                 content=accumulated_content,
                 thinking=accumulated_thinking if accumulated_thinking else None,
                 tool_calls=None,
-                finish_reason=final_choice.finish_reason if final_choice else "stop",
+                finish_reason=last_choice.finish_reason if last_choice else "stop",
                 usage=usage,
             )
-            yield final_response, chunk, final_choice
+            yield final_response, last_chunk, last_choice
             
         except Exception as e:
             # 发生错误时 yield 错误响应
+            import traceback
+            traceback.print_exc()
             yield LLMResponse(
                 content="",
                 thinking=None,
