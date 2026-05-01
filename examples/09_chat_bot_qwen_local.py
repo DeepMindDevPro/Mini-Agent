@@ -26,12 +26,6 @@ LLM_API_KEY = os.getenv("LOCAL_MODEL_API_KEY", "").strip()
 LLM_BASE_URL = os.getenv("API_LLM_BASE_URL", "").strip()
 LLM_MODEL = os.getenv("LLM_MODEL", "pre-qwen35-35B-A3B").strip()
 
-# 测试输出（上线可以删掉）
-print("✅ 加载成功：")
-print("LLM_API_KEY:", LLM_API_KEY)
-print("LLM_BASE_URL:", LLM_BASE_URL)
-print("LLM_MODEL:", LLM_MODEL)
-
 logging.basicConfig(level=logging.INFO)
 
 class AsyncInputReader:
@@ -172,9 +166,6 @@ async def chatbot():
     你可以使用专业技能来执行特定任务。每个技能提供专家级的任务指导。
     当你需要使用某个技能时，调用 `get_skill` 工具获取完整的指导内容。
     """
-
-    print(f"LLM_API_KEY:{LLM_API_KEY}, LLM_BASE_URL:{LLM_BASE_URL}, LLM_MODEL:{LLM_MODEL}")
-
     qwen_35b_llm_client = LocalQwenClient(
         api_key=LLM_API_KEY,
         api_base=LLM_BASE_URL,
